@@ -20,5 +20,5 @@ rm -rf dist
 ./build-config.sh
 WINEDEBUG=-all npx electron-builder --win --x64 --publish never
 gh release create "v$version" \
-  "dist/groove-setup-$version.exe" "dist/groove-setup-$version.exe.blockmap" dist/latest.yml \
-  --target main --title "Groove $version" --notes "${NOTES:-Groove $version}"
+  "dist/canary-setup-$version.exe" "dist/canary-setup-$version.exe.blockmap" dist/latest.yml \
+  --target main --title "Canary $version" --notes "${NOTES:-Canary $version}"

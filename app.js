@@ -99,7 +99,7 @@
   const VOLUME_FLOOR_DB = -50;
   const volumeGain = (v) => (v <= 0 ? 0 : Math.pow(10, (VOLUME_FLOOR_DB * (1 - v / 100)) / 20));
 
-  // In the installed app Groove's slider is also its Windows volume-mixer
+  // In the installed app Canary's slider is also its Windows volume-mixer
   // entry: the mixer shows the same number (it applies volume/100 itself),
   // mute is shared, and the player makes up the rest of the curve.
   let mixer = false;
@@ -380,7 +380,7 @@
     if (!p.tracks.length) dropPlaylist(DATA.indexOf(p));
   }
 
-  // An emptied playlist leaves the library (Groove doesn't list empty ones).
+  // An emptied playlist leaves the library (Canary doesn't list empty ones).
   function dropPlaylist(k) {
     DATA.splice(k, 1);
     const patch = {};
@@ -2241,7 +2241,7 @@
       ...APP_KEYS.map(([cmd, label]) => ['app', cmd, label, appKeys()[cmd]]),
       ['app', 'esc', 'Close menu or panel', 'Escape']
     ].find(([g, cmd, , k]) => k === combo && !(g === rec.group && cmd === rec.cmd));
-    if (used) return fail('Conflicts with ' + (used[0] === 'global' ? 'Global' : 'In Groove') + ' → ' + used[2]);
+    if (used) return fail('Conflicts with ' + (used[0] === 'global' ? 'Global' : 'In Canary') + ' → ' + used[2]);
     const { group, cmd } = rec;
     if (group === 'global') {
       rec = null;
@@ -2347,7 +2347,7 @@
   renderKeys();
 
   renderDesktop(); // hides the desktop-only settings until (unless) the shell answers
-  // Volume-mixer link: changes made in Windows' mixer move Groove's slider.
+  // Volume-mixer link: changes made in Windows' mixer move Canary's slider.
   if (shell && shell.mixer) {
     shell.mixer.available().then((ok) => { mixer = !!ok; applyVolume(); });
     shell.mixer.onChange((m) => {
@@ -2383,7 +2383,7 @@
   // ---------- updates (desktop app only) ----------
   let update = null;
   const UPDATE_VIEW = {
-    idle: () => ['Groove ' + update.version, 'Updates come from GitHub', 'Check for updates'],
+    idle: () => ['Canary ' + update.version, 'Updates come from GitHub', 'Check for updates'],
     latest: () => ['Up to date', '', 'Check for updates'],
     checking: () => ['Checking for updates…', '', null],
     available: (u) => ['Version ' + u.next + ' is available', 'Downloads while you listen', 'Update now'],
@@ -2399,7 +2399,7 @@
     if (!view) return;
     const [title, sub, button] = view(update);
     refs.spUpdateTitle.textContent = title;
-    refs.spUpdateSub.textContent = sub || 'Groove ' + update.version;
+    refs.spUpdateSub.textContent = sub || 'Canary ' + update.version;
     refs.spUpdateBtn.classList.toggle('hidden', !button);
     refs.spUpdateBtn.classList.toggle('accent', update.state === 'available' || update.state === 'ready');
     refs.spUpdateBtn.textContent = button || '';

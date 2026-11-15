@@ -1,15 +1,15 @@
-// Groove volume helper (Windows). Keeps Groove's entries in the Windows
+// Canary volume helper (Windows). Keeps Canary's entries in the Windows
 // volume mixer in step with the app's own volume slider, in both directions.
 //
-// Groove's sound comes out of several processes (Chromium plays audio from a
+// Canary's sound comes out of several processes (Chromium plays audio from a
 // separate audio-service process), and Windows gives it one mixer entry per
-// output device. This helper finds every session belonging to Groove's
+// output device. This helper finds every session belonging to Canary's
 // processes on every active output device and:
 //   - sets their volume/mute when the app asks ("set 0.42 0" on stdin),
 //   - gives a newly appearing session (e.g. headphones just connected) the
 //     app's level,
 //   - reports a change made in the mixer ("vol 0.42 0" on stdout) and copies
-//     it to Groove's sessions on the other devices.
+//     it to Canary's sessions on the other devices.
 // The app sends its process ids with "pids 1,2,3"; "list" prints the sessions
 // found ("session <key> <volume> <mute>", then "end"). The helper exits when
 // stdin closes (the app quit). Compiled at build time with the .NET Framework
@@ -21,7 +21,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Threading;
 
-namespace GrooveVolume
+namespace CanaryVolume
 {
     [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")]
     class MMDeviceEnumeratorCom { }

@@ -2,7 +2,7 @@
 // Bridge for the mini player's right-click menu window (menu.html).
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('grooveMenu', {
+contextBridge.exposeInMainWorld('canaryMenu', {
   onState: (fn) => ipcRenderer.on('menu:state', (e, s) => fn(s)),
   size: (height) => ipcRenderer.send('menu:size', height),
   volume: (v) => ipcRenderer.send('menu:volume', v),

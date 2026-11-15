@@ -1,5 +1,5 @@
 "use strict";
-// Electron shell for Groove. The page has to load from http://localhost:8000:
+// Electron shell for Canary. The page has to load from http://localhost:8000:
 // that is the origin registered with Google OAuth, and the YouTube player
 // refuses to embed from file://. So the app serves its own files there.
 const { app, BrowserWindow, Menu, Tray, dialog, globalShortcut, ipcMain, nativeImage, safeStorage, screen, shell, webFrameMain } = require('electron');
@@ -22,7 +22,7 @@ const FILES = {
 };
 
 // Google refuses sign-in from user agents that identify as Electron.
-const USER_AGENT = app.userAgentFallback.replace(/ (Electron|Groove|b-side)\/\S+/g, '');
+const USER_AGENT = app.userAgentFallback.replace(/ (Electron|Canary|b-side)\/\S+/g, '');
 
 function startServer() {
   return new Promise((resolve, reject) => {
@@ -248,7 +248,7 @@ const OAUTH = (() => {
 const YT_SCOPE = 'https://www.googleapis.com/auth/youtube.force-ssl';
 const SIGN_IN_TIMEOUT_MS = 5 * 60 * 1000;
 
-const authPage = (text) => '<!doctype html><meta charset="utf-8"><title>Groove</title>' +
+const authPage = (text) => '<!doctype html><meta charset="utf-8"><title>Canary</title>' +
   '<body style="margin:0;height:100vh;display:grid;place-items:center;background:#131211;color:#EDE6DA;font:16px system-ui,sans-serif">' +
   '<p>' + text + '</p>';
 
@@ -267,7 +267,7 @@ function setupAuth(win, showWindow) {
   };
   const store = (t) => {
     refresh = t || '';
-    // Without OS encryption the session lasts until Groove closes.
+    // Without OS encryption the session lasts until Canary closes.
     try {
       if (t && safeStorage.isEncryptionAvailable()) fs.writeFileSync(file, safeStorage.encryptString(t));
       else fs.rmSync(file, { force: true });
@@ -284,7 +284,7 @@ function setupAuth(win, showWindow) {
     if (!r.ok) throw Object.assign(new Error(j.error_description || j.error || 'Google sign-in failed (' + r.status + ')'), { code: j.error });
     // Google's consent page lets you untick the YouTube permission.
     if (j.scope && !j.scope.split(' ').includes(YT_SCOPE)) {
-      throw new Error('Groove needs access to your YouTube account. Connect again and tick the YouTube box.');
+      throw new Error('Canary needs access to your YouTube account. Connect again and tick the YouTube box.');
     }
     if (j.refresh_token) store(j.refresh_token);
     access = { value: j.access_token, exp: Date.now() + Number(j.expires_in) * 1000 };
@@ -324,7 +324,7 @@ function setupAuth(win, showWindow) {
         if (q.get('state') !== nonce) { res.writeHead(404); return res.end(); }
         const code = q.get('code');
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end(authPage(code ? 'Signed in. You can close this tab and go back to Groove.' : 'Sign-in was cancelled. You can close this tab.'));
+        res.end(authPage(code ? 'Signed in. You can close this tab and go back to Canary.' : 'Sign-in was cancelled. You can close this tab.'));
         showWindow();
         if (!code) return finish(new Error(q.get('error') === 'access_denied' ? 'Sign-in was cancelled.' : 'Sign-in failed: ' + q.get('error')));
         try {
@@ -393,17 +393,17 @@ function setupDesktop(win, ws, switchMode) {
   } catch (e) { /* no tray on this system */ }
   let now = { title: '', artist: '', playing: false };
   const buildMenu = () => tray && tray.setContextMenu(Menu.buildFromTemplate([
-    { label: now.title ? (now.title + (now.artist ? ' — ' + now.artist : '')).slice(0, 60) : 'Groove', enabled: false },
+    { label: now.title ? (now.title + (now.artist ? ' — ' + now.artist : '')).slice(0, 60) : 'Canary', enabled: false },
     { type: 'separator' },
     { label: now.playing ? 'Pause' : 'Play', click: () => send('toggle') },
     { label: 'Next', click: () => send('next') },
     { label: 'Previous', click: () => send('prev') },
     { type: 'separator' },
-    { label: 'Show Groove', click: showWindow },
+    { label: 'Show Canary', click: showWindow },
     { label: 'Quit', click: () => { quitting = true; app.quit(); } }
   ]));
   if (tray) {
-    tray.setToolTip('Groove');
+    tray.setToolTip('Canary');
     buildMenu();
     tray.on('click', showWindow);
   }
@@ -428,7 +428,7 @@ function setupDesktop(win, ws, switchMode) {
     // Minimized windows keep their buttons (isVisible is false then on Windows).
     if (win.isVisible() || win.isMinimized()) setThumbar(false);
     if (!tray) return;
-    tray.setToolTip((now.title ? now.title + (now.artist ? ' — ' + now.artist : '') : 'Groove').slice(0, 127));
+    tray.setToolTip((now.title ? now.title + (now.artist ? ' — ' + now.artist : '') : 'Canary').slice(0, 127));
     buildMenu();
   });
 
@@ -562,11 +562,11 @@ function setupDesktop(win, ws, switchMode) {
 // The YouTube player only takes whole-number volumes (1% is its quietest),
 // too coarse for a volume curve that should whisper at the bottom. So the
 // YouTube frames get a small patch: whatever volume the player sets on its
-// <video> is multiplied by Groove's gain, at full precision. The player's
+// <video> is multiplied by Canary's gain, at full precision. The player's
 // own volume (and fades) keep working on top.
 
 const GAIN_PATCH = `(() => {
-  if (!window.__grooveSetGain) {
+  if (!window.__canarySetGain) {
     const real = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'volume');
     const wanted = new WeakMap();
     let gain = 1;
@@ -575,8 +575,8 @@ const GAIN_PATCH = `(() => {
       get() { return wanted.has(this) ? wanted.get(this) : real.get.call(this); },
       set(v) { wanted.set(this, v); real.set.call(this, Math.max(0, Math.min(1, v * gain))); }
     });
-    window.__grooveActualVolume = (m) => real.get.call(m);
-    window.__grooveSetGain = (g) => {
+    window.__canaryActualVolume = (m) => real.get.call(m);
+    window.__canarySetGain = (g) => {
       gain = g;
       document.querySelectorAll('video, audio').forEach((m) => { m.volume = wanted.has(m) ? wanted.get(m) : real.get.call(m); });
     };
@@ -586,7 +586,7 @@ const isYouTubeFrame = (f) => !!f && /^https:\/\/www\.youtube(-nocookie)?\.com\/
 
 function setupOutputGain(win) {
   let gain = 1;
-  const apply = (frame) => frame.executeJavaScript(GAIN_PATCH + `; window.__grooveSetGain(${gain});`).catch(() => {});
+  const apply = (frame) => frame.executeJavaScript(GAIN_PATCH + `; window.__canarySetGain(${gain});`).catch(() => {});
   // A YouTube player (re)loaded: patch it and give it the current gain.
   win.webContents.on('did-frame-finish-load', (e, isMain, processId, routingId) => {
     const frame = webFrameMain.fromId(processId, routingId);
@@ -600,8 +600,8 @@ function setupOutputGain(win) {
 }
 
 // ---------- Windows volume mixer ----------
-// volume-helper.exe (scripts/volume-helper.cs) keeps Groove's mixer entries
-// and the in-app slider in step. Groove's audio comes from several of its
+// volume-helper.exe (scripts/volume-helper.cs) keeps Canary's mixer entries
+// and the in-app slider in step. Canary's audio comes from several of its
 // processes, so the helper is told their ids; it reports changes made in the
 // mixer as "vol <0..1> <mute>".
 
@@ -733,20 +733,22 @@ function createWindow() {
   return win;
 }
 
-// The app was called b·side before 1.4.0, and its settings folder (sign-in,
-// preferences, saved song, window positions) still has that name. Keep using
-// it: renaming isn't reliable, since Electron's crash reporter has already
-// created (and on Windows holds open) the new folder by the time this runs.
+// The app was called b·side before 1.4.0 and Groove before 1.7.0, and an
+// existing settings folder (sign-in, preferences, saved song, window
+// positions) keeps its old name. Keep using it: renaming isn't reliable,
+// since Electron's crash reporter has already created (and on Windows holds
+// open) the new folder by the time this runs.
 function keepOldUserData() {
-  const old = path.join(app.getPath('appData'), 'b·side');
   const hasData = (dir) => fs.existsSync(path.join(dir, 'Local Storage')) || fs.existsSync(path.join(dir, 'window.json'));
-  if (!hasData(app.getPath('userData')) && hasData(old)) app.setPath('userData', old);
+  if (hasData(app.getPath('userData'))) return;
+  const old = ['Groove', 'b·side'].map((n) => path.join(app.getPath('appData'), n)).find(hasData);
+  if (old) app.setPath('userData', old);
 }
 keepOldUserData();
 
 // Same id the installer gives the Start menu shortcut, so the running window
 // groups with a pinned taskbar icon. (Kept from the b·side days: changing it
-// would make Windows treat Groove as a separate app.)
+// would make Windows treat Canary as a separate app.)
 app.setAppUserModelId('com.alialialjasim.bside');
 
 if (!app.requestSingleInstanceLock()) {
@@ -760,8 +762,8 @@ if (!app.requestSingleInstanceLock()) {
     try {
       await startServer();
     } catch (err) {
-      dialog.showErrorBox('Groove', err.code === 'EADDRINUSE'
-        ? `Port ${PORT} is already in use. Close whatever is using it (another Groove, or a dev server) and try again.`
+      dialog.showErrorBox('Canary', err.code === 'EADDRINUSE'
+        ? `Port ${PORT} is already in use. Close whatever is using it (another Canary, or a dev server) and try again.`
         : String(err));
       return app.quit();
     }

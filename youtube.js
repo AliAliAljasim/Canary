@@ -1,5 +1,5 @@
 "use strict";
-// YouTube sign-in, library import and playback for Groove.
+// YouTube sign-in, library import and playback for Canary.
 // In the desktop app, the main process signs in and keeps the session (see
 // setupAuth in main.js); in a plain browser, Google Identity Services issues
 // an hour-long token. The YouTube Data API v3 supplies playlists, and the
@@ -119,8 +119,8 @@ window.BSideYouTube = (() => {
     const j = text ? JSON.parse(text) : {};
     if (!r.ok) {
       const msg = (j.error && j.error.message) || 'YouTube API error ' + r.status;
-      // A session from before Groove could change playlists (read-only).
-      if (r.status === 403 && /insufficient.*scope/i.test(msg)) throw new Error('Connect YouTube Music again to let Groove change your playlists.');
+      // A session from before Canary could change playlists (read-only).
+      if (r.status === 403 && /insufficient.*scope/i.test(msg)) throw new Error('Connect YouTube Music again to let Canary change your playlists.');
       throw new Error(msg);
     }
     return j;

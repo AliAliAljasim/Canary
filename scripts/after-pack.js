@@ -1,5 +1,5 @@
 "use strict";
-// electron-builder afterPack hook: put the Groove icon and name into the
+// electron-builder afterPack hook: put the Canary icon and name into the
 // Windows app exe. electron-builder's own resource editing needs Wine on
 // Linux, so it is turned off (signAndEditExecutable: false) and rcedit runs
 // here instead: natively on Windows, or through WSL's Windows interop.
@@ -30,8 +30,8 @@ exports.default = async function afterPack(context) {
     execFileSync(rcedit, [
       winPath(exe),
       '--set-icon', winPath(icon),
-      '--set-version-string', 'FileDescription', 'Groove',
-      '--set-version-string', 'ProductName', 'Groove',
+      '--set-version-string', 'FileDescription', 'Canary',
+      '--set-version-string', 'ProductName', 'Canary',
       '--set-file-version', version,
       '--set-product-version', version
     ], { stdio: 'inherit' });
